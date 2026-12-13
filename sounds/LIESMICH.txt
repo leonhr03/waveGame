@@ -1,0 +1,6 @@
+Lege hier eigene Sounds oder Musik ab (MP3, WAV, OGG) und benutze sie so:
+
+  sound("sounds/boom.mp3")
+  music("sounds/musik.mp3")
+
+Eingebaute Sounds ohne Datei: coin, jump, hit, explosion, powerup, click, lose, win, laser

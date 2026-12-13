@@ -1,0 +1,7 @@
+Lege hier eigene Bilder ab (PNG, JPG) und benutze sie so:
+
+  const kiste = cube({ texture: "bilder/holz.png" })   // Bild auf einem Würfel
+  const held  = sprite("bilder/held.png", { size: 2 })  // flaches Bild, das immer zur Kamera schaut
+
+Wichtig: Eigene Bilder brauchen bei 3D-Spielen einen kleinen Server
+(CodeX, VS Code "Live Server" oder GitHub Pages). Emojis gehen immer.

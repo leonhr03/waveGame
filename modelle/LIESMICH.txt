@@ -1,0 +1,8 @@
+Lege hier 3D-Modelle im Format .glb oder .gltf ab und benutze sie so:
+
+  const auto = model("modelle/auto.glb", { size: 3 })
+
+Kostenlose Modelle: https://kenney.nl/assets (Kategorie 3D), https://poly.pizza
+Hat ein Modell Animationen (z. B. "Run"), startest du sie mit:  figur.play("Run")
+
+Wichtig: Modelle brauchen einen kleinen Server (CodeX, VS Code "Live Server" oder GitHub Pages).

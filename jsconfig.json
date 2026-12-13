@@ -1,0 +1,4 @@
+{
+  "compilerOptions": { "checkJs": false, "lib": ["es2022", "dom"] },
+  "include": ["spiel.js", "*.js", "engine/easygame3d.d.ts"]
+}

@@ -74,11 +74,44 @@ scene("game", () => {
 
   after(1, neueWelle)
 
+  // --- Namensschilder ---
+  const NAMEN = [
+    "Chaufer", "Ode", "Bösch"
+  ]
+
+  let zombiesMitSchild = []
+
+  // Baut ein schwebendes Schild mit dem Namen (Sprite mit eigenem Bild)
+  function namensschild(name) {
+    const leinwand = document.createElement("canvas")
+    leinwand.width = 256
+    leinwand.height = 64
+    const stift = leinwand.getContext("2d")
+    stift.fillStyle = "rgba(0, 0, 0, 0.55)"
+    stift.beginPath()
+    stift.roundRect(4, 4, 248, 56, 14)
+    stift.fill()
+    stift.font = "bold 36px system-ui, sans-serif"
+    stift.textAlign = "center"
+    stift.textBaseline = "middle"
+    stift.fillStyle = "white"
+    stift.fillText(name, 128, 34)
+
+    const schild = sprite("🧟", { width: 1.6, height: 0.4, depth: 0.01 })
+    // Emoji-Bild durch unser Namens-Bild ersetzen (eigenes Bild pro Zombie)
+    const altesBild = schild._mat.map
+    const bild = new altesBild.constructor(leinwand)
+    bild.colorSpace = altesBild.colorSpace
+    schild._mat.map = bild
+    schild._mat.needsUpdate = true
+    return schild
+  }
+
   every(1, () => {
     if (pause || nochZuSpawnen <= 0) return
     if (all("mob").length >= 10) return
 
-    model("modelle/zombie.glb", {
+    const zombie = model("modelle/zombie.glb", {
       height: 1.6,
       x: spawner.x + random(-2, 2),
       z: spawner.z + random(-2, 2),
@@ -86,9 +119,13 @@ scene("game", () => {
       tag: "mob",
       data: {
         leben: 2 + Math.floor(welle / 2),  // Welle 1: 2, Welle 3: 3, Welle 5: 4
-        tempo: 2.5 + welle * 0.3           // spätere Zombies sind schneller
+        tempo: 2.5 + welle * 0.3,          // spätere Zombies sind schneller
+        takt: random(0, 10)                // damit nicht alle im Gleichschritt wanken
       }
     })
+    zombie.data.name = randomItem(NAMEN)
+    zombie.data.schild = namensschild(zombie.data.name)
+    zombiesMitSchild.push(zombie)
     nochZuSpawnen--
   })
 
@@ -103,8 +140,8 @@ scene("game", () => {
   onUpdate((dt) => {
     if (key("w")) player.forward(6 * dt)
     if (key("s")) player.forward(-6 * dt)
-    if (key("a")) player.turn += 120 * dt
-    if (key("d")) player.turn -= 120 * dt
+    if (key("a")) player.sideways(-6 * dt)   // seitlich nach links
+    if (key("d")) player.sideways(6 * dt)    // seitlich nach rechts
     if (keyPressed("space")) player.jump(8)
     cooldown -= dt
     if ((keyPressed("enter") || mouse.down) && cooldown <= 0) {
@@ -115,7 +152,10 @@ scene("game", () => {
     for (const mob of all("mob")) {
       mob.lookAt(player)
       mob.moveTowards(player, mob.data.tempo)
+      zombieAnimation(mob, dt)
     }
+
+    schilderBewegen()
 
     schwertBewegen(dt)
 
@@ -147,6 +187,31 @@ scene("game", () => {
     })
   }
 
+  // Schlurf-Animation: hin und her wanken, nach vorne gebeugt.
+  // Nach einem Treffer kippt der Zombie kurz nach hinten.
+  function zombieAnimation(mob, dt) {
+    const schritt = time * mob.data.tempo * 2.2 + mob.data.takt
+    mob.roll = Math.sin(schritt) * 12
+    let vorbeugen = 10 + Math.sin(schritt * 2) * 4
+    if (mob.data.getroffen > 0) {
+      mob.data.getroffen -= dt
+      vorbeugen = -25
+    }
+    mob.tilt = vorbeugen
+  }
+
+  // Schilder über den Köpfen halten, Schilder besiegter Zombies entfernen
+  function schilderBewegen() {
+    zombiesMitSchild = zombiesMitSchild.filter((mob) => {
+      if (mob.destroyed) {
+        mob.data.schild.destroy()
+        return false
+      }
+      mob.data.schild.moveTo(mob.x, mob.y + mob.height + 0.2, mob.z)
+      return true
+    })
+  }
+
   function zuschlagen() {
     schlagZeit = SCHLAG_DAUER
     schonGetroffen = []
@@ -164,7 +229,7 @@ scene("game", () => {
       schlagZeit -= dt
       // Fortschritt 0 → 1 während des Schlags
       const t = 1 - schlagZeit / SCHLAG_DAUER
-      schwert.roll = 60 - t * 140   // schwingt von rechts nach links
+      schwert.roll = -80 + t * 140  // schwingt von links nach rechts
       schwert.tilt = -40
 
       for (const mob of all("mob")) {
@@ -173,6 +238,7 @@ scene("game", () => {
           schonGetroffen.push(mob)
           mob.data.leben--
           mob.forward(-1.5)          // zurückstoßen
+          mob.data.getroffen = 0.2   // kurz nach hinten kippen
           rotMachen(mob, 0.2)
           sound("hit")
           camera.shake(0.1, 0.1)

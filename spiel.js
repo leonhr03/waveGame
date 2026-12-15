@@ -289,6 +289,7 @@ scene("game", () => {
 
   onUpdate((dt) => {
     zeit += dt
+    if (camera.mode !== "first") camera.firstPerson(player)   // immer Ego-Perspektive
 
     // Handy-Joystick (handy.y = -1 heißt nach vorne)
     player.forward(-handy.y * 6 * dt)

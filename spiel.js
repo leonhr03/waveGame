@@ -157,7 +157,10 @@ scene("start", () => {
 
   onUpdate((dt) => {
     warten -= dt
-    if (handy.getippt) starten()
+    if (handy.getippt && warten <= 0) {
+      go("game")
+      return   // wichtig: sonst stellt die Menü-Kamera unten die Ego-Perspektive gleich wieder ab
+    }
 
     // Kamera kreist langsam um die Mitte
     const w = time * 0.12

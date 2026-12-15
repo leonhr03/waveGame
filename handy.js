@@ -65,6 +65,9 @@
       right: calc(28px + env(safe-area-inset-right)); bottom: calc(36px + env(safe-area-inset-bottom)) }
     #handy .sprung { width: 66px; height: 66px;
       right: calc(136px + env(safe-area-inset-right)); bottom: calc(26px + env(safe-area-inset-bottom)) }
+    @media (orientation: portrait) {   /* hochkant: Sprung-Knopf über den Schlag-Knopf, weg vom Joystick */
+      #handy .sprung { right: calc(43px + env(safe-area-inset-right)); bottom: calc(150px + env(safe-area-inset-bottom)) }
+    }
     #handy.aus .stick, #handy.aus .knopf { display: none }
     #drehen { position: fixed; left: 0; right: 0; top: calc(8px + env(safe-area-inset-top)); z-index: 30; text-align: center;
       font: 600 14px system-ui, sans-serif; color: white; text-shadow: 0 1px 3px #000; pointer-events: none; display: none }
@@ -147,9 +150,24 @@
     return t.clientX > r.left - rand && t.clientX < r.right + rand && t.clientY > r.top - rand && t.clientY < r.bottom + rand
   }
 
+  // Räumt Finger auf, die gar nicht mehr auf dem Bildschirm liegen.
+  // (Manchmal verschluckt das Handy das Loslassen, z. B. wenn ein zweiter Finger dazukommt –
+  //  dann würde der Joystick sonst "festhängen" und man könnte nicht mehr laufen.)
+  function aufraeumen(e) {
+    const liegen = new Set([...e.touches].map((t) => t.identifier))
+    if (stickFinger !== null && !liegen.has(stickFinger)) stickLoslassen()
+    if (schlagFinger !== null && !liegen.has(schlagFinger)) {
+      schlagFinger = null
+      schlagHalten = false
+      schlagKnopf.classList.remove("an")
+    }
+    for (const id of [...blickFinger.keys()]) if (!liegen.has(id)) blickFinger.delete(id)
+  }
+
   let tonFrei = false
   function start(e) {
     e.preventDefault()
+    aufraeumen(e)
     for (const t of e.changedTouches) {
       tippGemerkt = true
       const aus = ebene.classList.contains("aus")
@@ -176,6 +194,7 @@
 
   function bewegen(e) {
     e.preventDefault()
+    aufraeumen(e)
     for (const t of e.changedTouches) {
       if (t.identifier === stickFinger) {
         let dx = t.clientX - stickStart.x
@@ -221,6 +240,7 @@
         blickFinger.delete(t.identifier)
       }
     }
+    aufraeumen(e)
   }
 
   function einschalten() {

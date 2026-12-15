@@ -281,7 +281,7 @@ scene("game", () => {
   player.onHit("mob", (mob) => {
     mob.destroy()
     playerHP--
-    sound("hit")
+    sound("sounds/schaden.mp3")   // Au!
     player.blink(1)
     camera.shake(0.2, 0.2)
     if (playerHP <= 0) go("gameover", { kills, zeit })

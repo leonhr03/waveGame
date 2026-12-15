@@ -44,7 +44,8 @@ scene("game", () => {
   let nochZuSpawnen = 0     // wie viele Zombies in dieser Welle noch kommen
   let pause = true          // true = gerade keine Welle (Ansage / Verschnaufpause)
 
-  text(() => "Welle " + welle + " / " + WELLEN, { x: WIDTH - 16, y: 12, align: "right" })
+  const welleText = text(() => "Welle " + welle + " / " + WELLEN, { x: WIDTH - 16, y: 12, align: "right" })
+  handy.zeigen(true)   // Joystick, Knöpfe und Fadenkreuz einblenden
   const ansage = text("", { x: WIDTH / 2, y: HEIGHT / 2 - 60, size: 44, align: "center", color: "yellow", visible: false })
 
   function neueWelle() {
@@ -138,13 +139,21 @@ scene("game", () => {
   })
 
   onUpdate((dt) => {
+    // Handy-Joystick (handy.y = -1 heißt nach vorne)
+    player.forward(-handy.y * 6 * dt)
+    player.sideways(handy.x * 6 * dt)
+    if (handy.springen) player.jump(8)
+    welleText.x = WIDTH - 16              // falls das Handy gedreht wurde
+    ansage.x = WIDTH / 2
+    ansage.y = HEIGHT / 2 - 60
+
     if (key("w")) player.forward(6 * dt)
     if (key("s")) player.forward(-6 * dt)
     if (key("a")) player.sideways(-6 * dt)   // seitlich nach links
     if (key("d")) player.sideways(6 * dt)    // seitlich nach rechts
     if (keyPressed("space")) player.jump(8)
     cooldown -= dt
-    if ((keyPressed("enter") || mouse.down) && cooldown <= 0) {
+    if ((keyPressed("enter") || mouse.down || handy.schlagen) && cooldown <= 0) {
       zuschlagen()
       cooldown = COOLDOWN_ZEIT
     }
@@ -240,6 +249,7 @@ scene("game", () => {
           mob.forward(-1.5)          // zurückstoßen
           mob.data.getroffen = 0.2   // kurz nach hinten kippen
           rotMachen(mob, 0.2)
+          handy.treffer()            // Fadenkreuz blitzt rot
           sound("hit")
           camera.shake(0.1, 0.1)
           if (mob.data.leben <= 0) {
@@ -260,17 +270,31 @@ scene("game", () => {
 
 
 scene("gameover", () => {
+  handy.zeigen(false)
+  handy.getippt          // alte Tipper vergessen
   text("GAME OVER", { x: WIDTH / 2, y: HEIGHT / 2 - 40, size: 48, align: "center", color: "red" })
-  text("Enter = Neustart", { x: WIDTH / 2, y: HEIGHT / 2 + 50, size: 18, align: "center" })
+  text(handy.aktiv ? "Tippen = Neustart" : "Enter = Neustart", { x: WIDTH / 2, y: HEIGHT / 2 + 50, size: 18, align: "center" })
 
   onKey("enter", () => go("game"))
+  let warten = 0.5       // kurz warten, damit ein letzter Schlag nicht sofort neu startet
+  onUpdate((dt) => {
+    warten -= dt
+    if (handy.getippt && warten <= 0) go("game")
+  })
 })
 
 scene("sieg", () => {
+  handy.zeigen(false)
+  handy.getippt          // alte Tipper vergessen
   text("Gewonnen", { x: WIDTH / 2, y: HEIGHT / 2 - 40, size: 48, align: "center", color: "red" })
-  text("Enter = Neustart", { x: WIDTH / 2, y: HEIGHT / 2 + 50, size: 18, align: "center" })
+  text(handy.aktiv ? "Tippen = Neustart" : "Enter = Neustart", { x: WIDTH / 2, y: HEIGHT / 2 + 50, size: 18, align: "center" })
 
   onKey("enter", () => go("game"))
+  let warten = 0.5       // kurz warten, damit ein letzter Schlag nicht sofort neu startet
+  onUpdate((dt) => {
+    warten -= dt
+    if (handy.getippt && warten <= 0) go("game")
+  })
 })
 
 go("game")

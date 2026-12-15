@@ -7,6 +7,17 @@ Ein 3D-Spiel, gemacht mit CodeX und EasyGame 3D.
 - Eigene Bilder in `bilder/`, 3D-Modelle (.glb) in `modelle/`, Sounds in `sounds/`.
 - Fehler zeigt CodeX rot im Code an, und unten im Spielfenster steht, was falsch ist.
 
+## Steuerung
+
+| | Computer | Handy |
+| --- | --- | --- |
+| Laufen | W A S D | Joystick links (Daumen hinlegen und ziehen) |
+| Umsehen | Maus (ins Spiel klicken) | rechts wischen |
+| Schlagen | Klick / Enter | ⚔️-Knopf (halten = weiterschlagen) oder rechts kurz tippen |
+| Springen | Leertaste | ⤒-Knopf |
+
+Die Handy-Steuerung und das Fadenkreuz stehen in `handy.js`. Quer halten spielt sich am besten.
+
 So funktioniert 3D: **x** = links/rechts, **y** = Höhe über dem Boden (0 = steht auf dem Boden), **z** = vorne/hinten. Maße sind in Metern.
 
 ## Die wichtigsten Befehle

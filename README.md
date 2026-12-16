@@ -7,6 +7,15 @@ Ein 3D-Spiel, gemacht mit CodeX und EasyGame 3D.
 - Eigene Bilder in `bilder/`, 3D-Modelle (.glb) in `modelle/`, Sounds in `sounds/`.
 - Fehler zeigt CodeX rot im Code an, und unten im Spielfenster steht, was falsch ist.
 
+## Spielidee
+
+Kämpf dich durch einen Dungeon aus 7 Räumen – mal tropisch mit Palmen und Wasserfällen, mal Kerker mit Fackeln und Zellen.
+In jedem Raum gehen die Gitter zu, bis alle Zombies besiegt sind. Danach gibt es ein Herz und manchmal eine Truhe mit
+einer neuen Waffe (Großschwert, Giftklinge, Feuerklinge). Im letzten Raum wartet der Mutanten-Zombie mit Bossleiste.
+
+- `dungeon.js` baut die Räume, Gänge und die Deko.
+- `spiel.js` enthält Kampf, Waffen, Boss und die Szenen (Start, Spiel, Game Over, Sieg).
+
 ## Steuerung
 
 | | Computer | Handy |
@@ -15,6 +24,7 @@ Ein 3D-Spiel, gemacht mit CodeX und EasyGame 3D.
 | Umsehen | Maus (ins Spiel klicken) | rechts wischen |
 | Schlagen | Klick / Enter | ⚔️-Knopf (halten = weiterschlagen) oder rechts kurz tippen |
 | Springen | Leertaste | ⤒-Knopf |
+| Sprinten | Shift gedrückt halten | 🏃-Knopf (an/aus, geht aus, wenn du den Joystick loslässt) |
 
 Die Handy-Steuerung und das Fadenkreuz stehen in `handy.js`. Quer halten spielt sich am besten.
 

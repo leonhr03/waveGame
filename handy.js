@@ -2,12 +2,14 @@
 //
 // Links:  virtueller Joystick (Daumen hinlegen und ziehen) = laufen
 // Rechts: wischen = umsehen, kurz tippen = schlagen
-// Knöpfe: ⚔️ = schlagen (gedrückt halten = immer weiter schlagen, dabei kann man auch wischen), ⤒ = springen
+// Knöpfe: ⚔️ = schlagen (gedrückt halten = immer weiter schlagen, dabei kann man auch wischen), ⤒ = springen,
+//         🏃 = sprinten an/aus (geht von selbst aus, wenn du den Joystick loslässt)
 //
 // In spiel.js benutzt du:
 //   handy.x, handy.y     Joystick: -1 … 1 (y = -1 heißt nach vorne)
 //   handy.schlagen       true, solange geschlagen werden soll
 //   handy.springen       true, wenn gerade der Sprung-Knopf gedrückt wurde
+//   handy.sprinten       true, solange Sprinten eingeschaltet ist
 //   handy.getippt        true, wenn irgendwo hingetippt wurde (z. B. für Neustart)
 //   handy.treffer()      Fadenkreuz blitzt kurz rot auf
 //   handy.zeigen(true)   Steuerung + Fadenkreuz ein- oder ausblenden
@@ -65,8 +67,12 @@
       right: calc(28px + env(safe-area-inset-right)); bottom: calc(36px + env(safe-area-inset-bottom)) }
     #handy .sprung { width: 66px; height: 66px;
       right: calc(136px + env(safe-area-inset-right)); bottom: calc(26px + env(safe-area-inset-bottom)) }
-    @media (orientation: portrait) {   /* hochkant: Sprung-Knopf über den Schlag-Knopf, weg vom Joystick */
+    #handy .sprint { width: 60px; height: 60px; font-size: 28px;
+      right: calc(140px + env(safe-area-inset-right)); bottom: calc(122px + env(safe-area-inset-bottom)) }
+    #handy .sprint.an { background: rgba(255,200,0,.55); transform: none }
+    @media (orientation: portrait) {   /* hochkant: Knöpfe über den Schlag-Knopf, weg vom Joystick */
       #handy .sprung { right: calc(43px + env(safe-area-inset-right)); bottom: calc(150px + env(safe-area-inset-bottom)) }
+      #handy .sprint { right: calc(46px + env(safe-area-inset-right)); bottom: calc(242px + env(safe-area-inset-bottom)) }
     }
     #handy.aus .stick, #handy.aus .knopf { display: none }
     #drehen { position: fixed; left: 0; right: 0; top: calc(8px + env(safe-area-inset-top)); z-index: 30; text-align: center;
@@ -82,6 +88,7 @@
   let schlagHalten = false
   let schlagGemerkt = false     // kurzer Tipper, falls er zwischen zwei Bildern passiert
   let sprungGemerkt = false
+  let sprintAn = false
   let tippGemerkt = false
   let trefferTimer = null
 
@@ -91,6 +98,7 @@
     y: 0,
     get schlagen() { const s = schlagHalten || schlagGemerkt; schlagGemerkt = false; return s },
     get springen() { const s = sprungGemerkt; sprungGemerkt = false; return s },
+    get sprinten() { return sprintAn },
     get getippt() { const s = tippGemerkt; tippGemerkt = false; return s },
     treffer() {
       fadenkreuz.classList.add("treffer")
@@ -110,12 +118,18 @@
   ebene.id = "handy"
   ebene.innerHTML = `
     <div class="stick"><div class="knubbel"></div></div>
+    <div class="knopf sprint">🏃</div>
     <div class="knopf sprung">⤒</div>
     <div class="knopf schlag">⚔️</div>`
   const stick = ebene.querySelector(".stick")
   const knubbel = ebene.querySelector(".knubbel")
   const schlagKnopf = ebene.querySelector(".schlag")
   const sprungKnopf = ebene.querySelector(".sprung")
+  const sprintKnopf = ebene.querySelector(".sprint")
+  function sprintSetzen(an) {
+    sprintAn = an
+    sprintKnopf.classList.toggle("an", an)
+  }
   const hinweis = document.createElement("div")
   hinweis.id = "drehen"
   hinweis.textContent = "🔄 Handy quer halten – so spielt es sich besser"
@@ -134,6 +148,7 @@
     stickFinger = null
     handy.x = 0
     handy.y = 0
+    sprintSetzen(false)   // Joystick losgelassen = Sprint aus
     stickRuhe()
   }
 
@@ -171,7 +186,9 @@
     for (const t of e.changedTouches) {
       tippGemerkt = true
       const aus = ebene.classList.contains("aus")
-      if (!aus && auf(sprungKnopf, t)) {
+      if (!aus && auf(sprintKnopf, t)) {
+        sprintSetzen(!sprintAn)
+      } else if (!aus && auf(sprungKnopf, t)) {
         sprungGemerkt = true
         sprungKnopf.classList.add("an")
         setTimeout(() => sprungKnopf.classList.remove("an"), 120)
